@@ -1,0 +1,43 @@
+{
+  "users": [
+    {
+      "email": "admin@fabulari.com",
+      "firstName": "Super",
+      "lastName": "Admin",
+      "age": 35,
+      "password": "hashed_password_here", 
+      "role": "Super Admin", 
+      "profileImage": "default.png",
+      "groups": [101] 
+    },
+    {
+      "email": "user@fabulari.com",
+      "firstName": "John",
+      "lastName": "Doe",
+      "age": 21,
+      "password": "hashed_password_here",
+      "role": "User", 
+      "profileImage": "user_avatar.jpg",
+      "groups": [101]
+    }
+  ],
+  "groups": [
+    {
+      "id": 101,
+      "title": "General Tech Talk", 
+      "description": "A place to discuss all things tech.", 
+      "ageLimit": 18,
+      "suggestedTheme": "dark",
+      "groupAdmins": ["admin@fabulari.com"], 
+      "members": ["admin@fabulari.com", "user@fabulari.com"], 
+      "channels": [201, 202] 
+    }
+  ],
+  "channels": [
+    {
+      "id": 201,
+      "groupId": 101,
+      "name": "frontend-dev"
+    }
+  ]
+}
