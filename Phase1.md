@@ -124,4 +124,4 @@ The backend utilizes Node.js and Express to interact with the local `data.json` 
 * `POST /api/requests`: Submits a request to an admin's internal queue.
 
 ## 7. Design Documents
-*To be filled out: Insert images of UI storyboards or links to wireframes.*
+[Click here to view the Design Documents/Example of how the application should ideally look](./docs/Fabulari.pdf)
