@@ -1,0 +1,31 @@
+<div class="container mt-5">
+  <!-- Header Section -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Fabulari Dashboard</h2>
+    <button class="btn btn-outline-danger" (click)="logout()">Logout</button>
+  </div>
+
+  <hr class="mb-4">
+
+  <!-- Groups Grid -->
+  <div class="row">
+    <!-- *ngFor loops through our groups array and creates a card for each one -->
+    <div class="col-md-4 mb-4" *ngFor="let group of groups">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">{{ group.title }}</h5>
+          <p class="card-text text-muted">{{ group.description }}</p>
+          <span class="badge bg-secondary">Min Age: {{ group.ageLimit }}</span>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 pb-3">
+          <button class="btn btn-primary w-100">View Channels</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback if no groups exist in data.json -->
+  <div *ngIf="groups.length === 0" class="alert alert-info text-center mt-4">
+    No groups available right now. 
+  </div>
+</div>

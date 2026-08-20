@@ -1,0 +1,25 @@
+<div class="container mt-4">
+  <h2>Admin Request Queue</h2>
+  <hr>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Sender</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let req of requests">
+        <td>{{ req.senderEmail }}</td>
+        <td>{{ req.requestType }}</td>
+        <td><span class="badge bg-warning">{{ req.status }}</span></td>
+        <td>
+          <button class="btn btn-sm btn-success me-2" (click)="handleRequest(req.id, 'approved')">Approve</button>
+          <button class="btn btn-sm btn-danger" (click)="handleRequest(req.id, 'rejected')">Reject</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
