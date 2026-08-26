@@ -20,8 +20,8 @@ export class Login {
     const payload = { email: this.email, password: this.password };
     this.http.post('http://localhost:3000/api/auth/login', payload).subscribe({
       next: (res: any) => {
-        // Save a mock session token/user data to localStorage
-        localStorage.setItem('user', JSON.stringify({ email: this.email }));
+        // Save the ENTIRE user object returned by the backend (includes role, name, email, etc.)
+        localStorage.setItem('user', JSON.stringify(res.user));
         this.router.navigate(['/dashboard']);
       },
       error: (err) => alert('Login Failed: ' + err.error.message)
