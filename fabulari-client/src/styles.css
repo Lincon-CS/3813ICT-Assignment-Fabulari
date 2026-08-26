@@ -1,1 +1,9 @@
-/* You can add global styles to this file, and also import other style files */
+.fabulari-nav {
+  background-color: #f8f1e8 !important;
+  border-bottom: 1px solid #f4dab9;
+}
+
+.fabulari-nav .navbar-brand {
+  color: #111827 !important;
+  font-weight: 600;
+}

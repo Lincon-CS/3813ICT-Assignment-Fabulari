@@ -1,1 +1,42 @@
-<p>register works!</p>
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      
+      <!-- Logo Section -->
+      <div class="text-center mb-4">
+        <img src="/fabulari-logo.png" alt="Fabulari Logo" class="img-fluid" style="max-width: 250px;">
+      </div>
+
+      <!-- Register Card -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h4 class="card-title text-center mb-4">Create Account</h4>
+          
+          <form (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <input type="text" class="form-control" placeholder="First Name" [(ngModel)]="user.firstName" name="firstName" required>
+            </div>
+            <div class="mb-3">
+              <input type="text" class="form-control" placeholder="Last Name" [(ngModel)]="user.lastName" name="lastName" required>
+            </div>
+            <div class="mb-3">
+              <input type="number" class="form-control" placeholder="Age" [(ngModel)]="user.age" name="age" required>
+            </div>
+            <div class="mb-3">
+              <input type="email" class="form-control" placeholder="Email" [(ngModel)]="user.email" name="email" required>
+            </div>
+            <div class="mb-3">
+              <input type="password" class="form-control" placeholder="Password (min 8 chars, 1 uppercase)" [(ngModel)]="user.password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+          </form>
+          
+          <div class="mt-3 text-center">
+            <p>Already have an account? <a routerLink="/login">Sign in here</a></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
