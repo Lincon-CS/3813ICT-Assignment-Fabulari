@@ -2,12 +2,12 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './login.html', 
 })
 export class Login {
@@ -20,8 +20,8 @@ export class Login {
     const payload = { email: this.email, password: this.password };
     this.http.post('http://localhost:3000/api/auth/login', payload).subscribe({
       next: (res: any) => {
-        alert('Login Successful!');
-        // Store user role in localStorage or a Signal here later
+        // Save a mock session token/user data to localStorage
+        localStorage.setItem('user', JSON.stringify({ email: this.email }));
         this.router.navigate(['/dashboard']);
       },
       error: (err) => alert('Login Failed: ' + err.error.message)
