@@ -42,6 +42,9 @@ Version control will be managed through a private GitHub repository, with the te
 | **Content Moderation** | There is no automatic word censoring or chat filtering required. | Assumption |
 
 ## 4. Data Structures
+The application utilizes a local `data.json` file for Phase 1 persistent storage. This structure maps directly to the functional requirements, representing users, groups, channels, and the administrative request queue. An example of what it will look like can be seen below.
+
+```json
 {
   "users": [
     {
@@ -49,19 +52,29 @@ Version control will be managed through a private GitHub repository, with the te
       "firstName": "Super",
       "lastName": "Admin",
       "age": 35,
-      "password": "hashed_password_here", 
+      "password": "$2a$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjQGwI72Cq", 
       "role": "Super Admin", 
       "profileImage": "default.png",
-      "groups": [101] 
+      "groups": [101, 102] 
+    },
+    {
+      "email": "groupadmin@fabulari.com",
+      "firstName": "Alice",
+      "lastName": "Smith",
+      "age": 28,
+      "password": "$2a$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjQGwI72Cq",
+      "role": "Group Admin", 
+      "profileImage": "alice_avatar.jpg",
+      "groups": [101]
     },
     {
       "email": "user@fabulari.com",
       "firstName": "John",
       "lastName": "Doe",
       "age": 21,
-      "password": "hashed_password_here",
+      "password": "$2a$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjQGwI72Cq",
       "role": "User", 
-      "profileImage": "user_avatar.jpg",
+      "profileImage": "john_avatar.jpg",
       "groups": [101]
     }
   ],
@@ -72,9 +85,19 @@ Version control will be managed through a private GitHub repository, with the te
       "description": "A place to discuss all things tech.", 
       "ageLimit": 18,
       "suggestedTheme": "dark",
-      "groupAdmins": ["admin@fabulari.com"], 
-      "members": ["admin@fabulari.com", "user@fabulari.com"], 
+      "groupAdmins": ["groupadmin@fabulari.com"], 
+      "members": ["admin@fabulari.com", "groupadmin@fabulari.com", "user@fabulari.com"], 
       "channels": [201, 202] 
+    },
+    {
+      "id": 102,
+      "title": "Mobile App Development", 
+      "description": "React Native, Swift, and Kotlin discussions.", 
+      "ageLimit": 16,
+      "suggestedTheme": "light",
+      "groupAdmins": ["admin@fabulari.com"], 
+      "members": ["admin@fabulari.com"], 
+      "channels": [203] 
     }
   ],
   "channels": [
@@ -82,6 +105,35 @@ Version control will be managed through a private GitHub repository, with the te
       "id": 201,
       "groupId": 101,
       "name": "frontend-dev"
+    },
+    {
+      "id": 202,
+      "groupId": 101,
+      "name": "backend-api"
+    },
+    {
+      "id": 203,
+      "groupId": 102,
+      "name": "react-native-help"
+    }
+  ],
+  "requests": [
+    {
+      "id": 301,
+      "senderEmail": "user@fabulari.com",
+      "requestType": "group_join",
+      "targetGroupId": 102,
+      "status": "pending",
+      "timestamp": "2026-08-26T16:00:00Z"
+    },
+    {
+      "id": 302,
+      "senderEmail": "groupadmin@fabulari.com",
+      "requestType": "group_create",
+      "targetGroupId": null,
+      "groupTitle": "UI/UX Design",
+      "status": "approved",
+      "timestamp": "2026-08-25T14:30:00Z"
     }
   ]
 }
