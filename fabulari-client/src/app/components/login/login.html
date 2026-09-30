@@ -1,43 +1,49 @@
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-md-5">
-      
-      <!-- Logo Section -->
-      <div class="text-center mb-4">
-        <!-- Changed src to point to the root public folder -->
-        <img src="/fabulari-logo.png" alt="Fabulari Logo" class="img-fluid" style="max-width: 250px;">
+<main class="auth-page" id="main">
+  <div class="card pad-lg auth-card">
+    <app-brand link="/login" />
+    <h1 class="sr-only">Sign in to Fabulari</h1>
+
+    <form class="stack mt" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError()) {
+        <div class="alert error" role="alert">{{ formError() }}</div>
+      }
+
+      <div class="field">
+        <label for="email">Email Address <span class="req" aria-hidden="true">*</span></label>
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="username" placeholder="you@domain.com"
+               [class.invalid]="form.controls.email.touched && form.controls.email.invalid"
+               [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+               aria-describedby="email-err" required />
+        <span id="email-err" class="error" aria-live="polite">
+          @if (form.controls.email.touched && form.controls.email.errors?.['required']) { Email is required. }
+          @else if (form.controls.email.touched && form.controls.email.errors?.['email']) { Enter a valid email address, like you&#64;domain.com. }
+          @else if (serverErrors()['email']) { {{ serverErrors()['email'] }} }
+        </span>
       </div>
 
-      <!-- Login Card -->
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h4 class="card-title text-center mb-4">Sign In</h4>
-          
-          <!-- Form Inputs wired to your login.ts variables -->
-          <form (ngSubmit)="onLogin()">
-            <div class="mb-3">
-              <input type="email" class="form-control" placeholder="Email" name="email" [(ngModel)]="email" required>
-            </div>
-            <div class="mb-3">
-              <input type="password" class="form-control" placeholder="Password" name="password" [(ngModel)]="password" required>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Login</button>
-          </form>
-          
-          <div class="mt-3 text-center">
-            <p>Don't have an account? <a routerLink="/register">Register here</a></p>
-          </div>
-
-          <hr>
-          
-          <!-- Wired up to the onBootstrap() function in your TS file -->
-          <div class="text-center">
-            <button class="btn btn-outline-secondary btn-sm" (click)="onBootstrap()">Run Initial Bootstrap</button>
-          </div>
-
+      <div class="field">
+        <label for="password">Password <span class="req" aria-hidden="true">*</span></label>
+        <div class="pw-wrap">
+          <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password"
+                 [class.invalid]="form.controls.password.touched && form.controls.password.invalid" aria-describedby="pw-err" required />
+          <button type="button" class="pw-toggle" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+            <app-icon [name]="showPassword() ? 'eye' : 'eye-off'" />
+          </button>
         </div>
+        <span id="pw-err" class="error" aria-live="polite">
+          @if (form.controls.password.touched && form.controls.password.errors?.['required']) { Password is required. }
+        </span>
       </div>
 
-    </div>
+      <div class="row spread">
+        <label class="check"><input type="checkbox" formControlName="remember" /> Remember me</label>
+        <a href="#" (click)="forgot($event)">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn block" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign In' }}
+      </button>
+      <p class="center muted">Don't have an account? <a routerLink="/register">Create an account</a></p>
+    </form>
   </div>
-</div>
+</main>

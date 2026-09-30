@@ -1,42 +1,71 @@
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-md-5">
-      
-      <!-- Logo Section -->
-      <div class="text-center mb-4">
-        <img src="/fabulari-logo.png" alt="Fabulari Logo" class="img-fluid" style="max-width: 250px;">
+<main class="auth-page" id="main">
+  <div class="card pad-lg auth-card wide">
+    <div class="row spread" style="align-items: flex-start">
+      <div>
+        <h1>Join Fabulari</h1>
+        <p class="muted">Create your friendly avatar profile</p>
       </div>
+      <app-brand link="/login" [small]="true" />
+    </div>
 
-      <!-- Register Card -->
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h4 class="card-title text-center mb-4">Create Account</h4>
-          
-          <form (ngSubmit)="onSubmit()">
-            <div class="mb-3">
-              <input type="text" class="form-control" placeholder="First Name" [(ngModel)]="user.firstName" name="firstName" required>
-            </div>
-            <div class="mb-3">
-              <input type="text" class="form-control" placeholder="Last Name" [(ngModel)]="user.lastName" name="lastName" required>
-            </div>
-            <div class="mb-3">
-              <input type="number" class="form-control" placeholder="Age" [(ngModel)]="user.age" name="age" required>
-            </div>
-            <div class="mb-3">
-              <input type="email" class="form-control" placeholder="Email" [(ngModel)]="user.email" name="email" required>
-            </div>
-            <div class="mb-3">
-              <input type="password" class="form-control" placeholder="Password (min 8 chars, 1 uppercase)" [(ngModel)]="user.password" name="password" required>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Register</button>
-          </form>
-          
-          <div class="mt-3 text-center">
-            <p>Already have an account? <a routerLink="/login">Sign in here</a></p>
-          </div>
+    <form class="stack mt" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError()) { <div class="alert error" role="alert">{{ formError() }}</div> }
+
+      <div class="row">
+        @if (avatar()) {
+          <img class="avatar" [src]="avatar()" alt="Your chosen profile picture" width="72" height="72" />
+        } @else {
+          <span class="avatar" style="width:72px;height:72px;border:1px solid var(--line)" aria-hidden="true"></span>
+        }
+        <div>
+          <label class="btn sm" for="avatar-file" tabindex="0" (keydown.enter)="avatarInput.click()" (keydown.space)="avatarInput.click(); $event.preventDefault()">Upload Photo</label>
+          <input #avatarInput id="avatar-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/gif" (change)="pickAvatar($event)" />
+          @if (avatar()) { <button type="button" class="btn sm ghost" style="margin-left:8px" (click)="removeAvatar()">Remove</button> }
+          <p class="hint mt" style="margin-top:6px">PNG, JPEG or GIF. Under 2MB.</p>
+          @if (avatarError() || serverErrors()['avatar']) { <p class="error" role="alert">{{ avatarError() || serverErrors()['avatar'] }}</p> }
         </div>
       </div>
 
-    </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="firstName">First Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="firstName" class="input" formControlName="firstName" autocomplete="given-name" placeholder="Alex" [class.invalid]="fieldError('firstName')" required />
+          <span class="error" aria-live="polite">{{ fieldError('firstName') }}</span>
+        </div>
+        <div class="field">
+          <label for="lastName">Last Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="lastName" class="input" formControlName="lastName" autocomplete="family-name" placeholder="Rivers" [class.invalid]="fieldError('lastName')" required />
+          <span class="error" aria-live="polite">{{ fieldError('lastName') }}</span>
+        </div>
+        <div class="field">
+          <label for="email">Email Address <span class="req" aria-hidden="true">*</span></label>
+          <input id="email" class="input" type="email" formControlName="email" autocomplete="email" placeholder="alex@domain.com" [class.invalid]="fieldError('email')" required />
+          <span class="error" aria-live="polite">{{ fieldError('email') }}</span>
+        </div>
+        <div class="field">
+          <label for="age">Age <span class="req" aria-hidden="true">*</span></label>
+          <input id="age" class="input" type="number" inputmode="numeric" formControlName="age" placeholder="24" [class.invalid]="fieldError('age')" aria-describedby="age-hint" required />
+          <span id="age-hint" class="hint">Required for age-gated communities. It cannot be changed later.</span>
+          <span class="error" aria-live="polite">{{ fieldError('age') }}</span>
+        </div>
+        <div class="field">
+          <label for="password">Password <span class="req" aria-hidden="true">*</span></label>
+          <div class="pw-wrap">
+            <input id="password" class="input" [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" [class.invalid]="fieldError('password')" aria-describedby="pw-hint" required />
+            <button type="button" class="pw-toggle" (click)="showPw.set(!showPw())" [attr.aria-label]="showPw() ? 'Hide passwords' : 'Show passwords'" [attr.aria-pressed]="showPw()"><app-icon [name]="showPw() ? 'eye' : 'eye-off'" /></button>
+          </div>
+          <span id="pw-hint" class="hint">Must be min 8 chars, 1 uppercase</span>
+          <span class="error" aria-live="polite">{{ fieldError('password') }}</span>
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm Password <span class="req" aria-hidden="true">*</span></label>
+          <input id="confirm" class="input" [type]="showPw() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" [class.invalid]="fieldError('confirmPassword')" required />
+          <span class="error" aria-live="polite">{{ fieldError('confirmPassword') }}</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn block" [disabled]="loading()">{{ loading() ? 'Creating account…' : 'Create Account' }}</button>
+      <p class="center muted">Already have an account? <a routerLink="/login">Sign In</a></p>
+    </form>
   </div>
-</div>
+</main>

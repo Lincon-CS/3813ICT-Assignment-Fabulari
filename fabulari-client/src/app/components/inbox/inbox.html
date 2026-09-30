@@ -1,0 +1,59 @@
+<main class="page" id="main">
+  <div class="page-head"><h1>Inbox</h1></div>
+  <div class="two-col">
+    <nav class="nav-list" aria-label="Inbox sections">
+      @for (t of tabs; track t.id) {
+        <button type="button" [class.on]="tab() === t.id" [attr.aria-current]="tab() === t.id ? 'page' : null" (click)="setTab(t.id)">
+          <app-icon [name]="t.icon" /> {{ t.label }}
+          @if (t.id === 'incoming' && counts.pendingIncoming() > 0) { <span class="count">{{ counts.pendingIncoming() }}</span> }
+        </button>
+      }
+    </nav>
+    <section class="card" aria-labelledby="recent-h">
+      <div class="row spread" style="margin-bottom:14px">
+        <h2 id="recent-h">Recent Notifications</h2>
+        <button type="button" class="btn sm ghost" (click)="markAllRead()" [disabled]="counts.unread() === 0">Mark all as read</button>
+      </div>
+      @if (error()) {
+        <div class="alert error" role="alert">{{ error() }}</div>
+      } @else if (loading()) {
+        <div class="stack" aria-busy="true">@for (n of [1,2,3]; track n) { <div class="skeleton" style="height:88px"></div> }</div>
+      } @else if (items().length === 0) {
+        <div class="empty"><h3>You're all caught up</h3><p>Requests and alerts will appear here.</p></div>
+      } @else {
+        <ul class="stack" style="list-style:none;padding:0;margin:0">
+          @for (n of items(); track n.id) {
+            <li class="notif" [class.unread]="!n.read">
+              <span class="notif-icon" [class]="'notif-icon ' + n.kind"><app-icon [name]="n.kind === 'incoming' ? 'user-plus' : n.kind === 'outgoing' ? 'check' : 'alert'" /></span>
+              <div class="grow">
+                <div class="row spread">
+                  <span class="tag" [class]="'tag ' + (n.kind === 'incoming' ? 'sky' : n.kind === 'outgoing' ? 'green' : 'coral')">{{ n.kind === 'incoming' ? 'Incoming request' : n.kind === 'outgoing' ? 'Outgoing status' : 'System warning' }}</span>
+                  <time class="muted small" [attr.datetime]="n.createdAt">{{ timeAgo(n.createdAt) }}</time>
+                </div>
+                <h4>{{ n.title }}</h4>
+                @if (n.body) { <p class="muted small">{{ n.body }}</p> }
+                @if (n.kind === 'incoming' && n.request) {
+                  @if (n.request.status === 'pending') {
+                    <div class="row mt">
+                      <button type="button" class="btn sm" [disabled]="working() === n.request.id" (click)="decide(n, 'approved')">Approve</button>
+                      <button type="button" class="btn sm ghost" [disabled]="working() === n.request.id" (click)="decide(n, 'denied')">Deny</button>
+                    </div>
+                  } @else {
+                    <p class="mt small"><span class="tag" [class]="'tag ' + (n.request.status === 'approved' ? 'green' : 'grey')">{{ n.request.status === 'approved' ? 'Approved' : 'Denied' }}</span> by {{ n.request.resolvedBy }}</p>
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Pagination">
+            <button type="button" class="btn ghost sm" [disabled]="page() === 1" (click)="page.set(page() - 1)">Previous</button>
+            <span class="muted small">Page {{ page() }} of {{ pages() }}</span>
+            <button type="button" class="btn ghost sm" [disabled]="page() === pages()" (click)="page.set(page() + 1)">Next</button>
+          </nav>
+        }
+      }
+    </section>
+  </div>
+</main>

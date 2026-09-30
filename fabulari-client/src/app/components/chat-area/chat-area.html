@@ -1,1 +1,132 @@
-<p>chat-area works!</p>
+<div class="chat-layout">
+  <aside class="chat-side" [class.open]="sidebarOpen()" aria-label="Communities and rooms">
+    <div class="side-title">My communities</div>
+    @if (groupsLoaded() && myGroups().length === 0) {
+      <p class="muted small" style="padding:0 10px 12px">You haven't joined a community yet.</p>
+      <a class="btn sm block" routerLink="/discover">Find communities</a>
+    }
+    @for (g of myGroups(); track g.id) {
+      <a class="side-link" [class.on]="group()?.id === g.id" [routerLink]="['/chat', g.id]" [attr.aria-current]="group()?.id === g.id ? 'page' : null">
+        <span class="dot" [style.background]="'var(--' + g.accent + ')'"></span><span class="name">{{ g.title }}</span>
+      </a>
+    }
+    @if (group(); as g) {
+      <div class="side-title" style="margin-top:22px">
+        <span>{{ g.title }} rooms</span>
+        @if (g.isAdmin) { <a class="icon-btn" style="width:30px;height:30px;border-radius:8px" [routerLink]="['/groups', g.id, 'settings']" aria-label="Add or manage rooms"><app-icon name="plus" /></a> }
+      </div>
+      @for (c of channels(); track c.id) {
+        <a class="side-link room" [class.on]="channel()?.id === c.id" [routerLink]="['/chat', g.id, c.id]" [attr.aria-current]="channel()?.id === c.id ? 'page' : null">
+          <app-icon [name]="c.name === 'announcements' ? 'megaphone' : c.name.includes('moodboard') ? 'image' : 'hash'" /><span class="name">{{ c.name }}</span>
+        </a>
+      }
+      @if (!g.isAdmin) {
+        <button type="button" class="side-link" (click)="openRoomRequest()"><app-icon name="plus" /><span class="name">Request a room</span></button>
+      }
+    }
+  </aside>
+
+  <section class="chat-main" id="main" aria-label="Chat" [attr.data-accent]="group()?.accent">
+    @if (roomError()) {
+      <div class="empty"><h3>Can't open this room</h3><p>{{ roomError() }}</p><a class="btn mt" routerLink="/discover">Back to Discover</a></div>
+    } @else if (!group() && groupsLoaded() && myGroups().length === 0) {
+      <div class="empty"><h3>Your rooms will show up here</h3><p>Join a community to start chatting in real time.</p><a class="btn mt" routerLink="/discover">Discover communities</a></div>
+    } @else if (channel(); as c) {
+      <header class="chat-head">
+        <button type="button" class="icon-btn side-toggle" (click)="sidebarOpen.set(!sidebarOpen())" aria-label="Show communities and rooms" [attr.aria-expanded]="sidebarOpen()"><app-icon name="menu" /></button>
+        <div class="grow">
+          <h2># {{ c.name }}</h2>
+          <p class="muted small">{{ c.description || group()?.title }} · {{ online().length }} here now</p>
+        </div>
+        <button type="button" class="icon-btn" (click)="openMembers()" aria-label="Show members"><app-icon name="users" /></button>
+        @if (group()?.isAdmin) { <a class="icon-btn" [routerLink]="['/groups', group()!.id, 'settings']" aria-label="Community settings"><app-icon name="settings" /></a> }
+      </header>
+      @if (!connected()) { <div class="conn-bar" role="status">Reconnecting to chat… your draft is safe.</div> }
+      @if (presenceNote()) { <div class="presence-bar" role="status"><app-icon name="user-plus" /><span>{{ presenceNote() }}</span></div> }
+
+      <div #scroller class="messages" role="log" aria-live="polite" aria-label="Messages">
+        @if (loadingRoom()) {
+          @for (n of [1,2,3]; track n) { <div class="skeleton" style="height:56px"></div> }
+        } @else if (messages().length === 0) {
+          <div class="empty"><h3>No messages yet</h3><p>Be the first to say something in #{{ c.name }}.</p></div>
+        } @else {
+          <p class="muted small center">The server keeps only the last 5 messages of a room. Newer ones you see this session stay on your screen.</p>
+          @for (m of messages(); track m.id) {
+            <article class="msg" [class.enter]="newIds().has(m.id)">
+              <app-avatar [src]="'/api/avatars/' + m.senderId" [alt]="''" [size]="40" />
+              <div class="msg-body">
+                <div class="msg-meta">
+                  <b>{{ m.senderName }}</b><span class="muted small">{{ clockTime(m.createdAt) }}</span>
+                  @if (m.senderId === auth.user()?.id) {
+                    <button type="button" class="msg-del" (click)="deleteMessage(m)" [attr.aria-label]="'Delete your message from ' + clockTime(m.createdAt)"><app-icon name="trash" label="" /> Delete</button>
+                  }
+                </div>
+                @if (m.image) { <img class="msg-img" [src]="m.image" [alt]="'Image shared by ' + m.senderName" (click)="lightbox.set(m.image)" /> }
+                @if (m.text) { <p class="msg-text">{{ m.text }}</p> }
+              </div>
+            </article>
+          }
+        }
+      </div>
+
+      <div class="composer-wrap">
+        @if (attachment()) {
+          <div class="attach-preview"><img [src]="attachment()" alt="Image ready to send" /><button type="button" class="btn sm ghost" (click)="attachment.set(null)">Remove</button></div>
+        }
+        <div class="composer" style="position:relative">
+          <label class="icon-btn" for="chat-file" tabindex="0" style="cursor:pointer" aria-label="Attach an image" (keydown.enter)="fileInput.click()" (keydown.space)="fileInput.click(); $event.preventDefault()"><app-icon name="image" /></label>
+          <input #fileInput id="chat-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/gif" (change)="pickImage($event)" />
+          <label for="chat-box" class="sr-only">Message #{{ c.name }}</label>
+          <textarea #box id="chat-box" rows="1" [placeholder]="'Message #' + c.name + '...'" [value]="text()" (input)="text.set($any($event.target).value)" (keydown)="onKey($event)"></textarea>
+          <button type="button" class="icon-btn" (click)="emojiOpen.set(!emojiOpen())" aria-label="Add an emoji" [attr.aria-expanded]="emojiOpen()"><app-icon name="smile" /></button>
+          <button type="button" class="icon-btn" style="background:var(--primary);color:var(--on-primary)" (click)="send()" [disabled]="sending() || (!text().trim() && !attachment())" aria-label="Send message"><app-icon name="send" /></button>
+          @if (emojiOpen()) {
+            <div class="menu" style="right:60px;bottom:58px;top:auto;display:grid;grid-template-columns:repeat(6,1fr);min-width:0" role="group" aria-label="Emoji">
+              @for (e of emojis; track e) { <button type="button" (click)="addEmoji(e)" style="justify-content:center;font-size:1.3rem;padding:6px" [attr.aria-label]="'Insert ' + e">{{ e }}</button> }
+            </div>
+          }
+        </div>
+        <p class="hint" style="margin-top:6px">Images: PNG, GIF or JPEG, smaller than 2MB. Links are shown as plain text.
+          @if (attachError()) { <span class="error" role="alert"> {{ attachError() }}</span> }
+        </p>
+      </div>
+    } @else {
+      <div class="empty"><h3>Loading your room…</h3></div>
+    }
+  </section>
+</div>
+
+@if (popup()) { <div class="presence-toast" role="status">{{ popup() }}</div> }
+@if (lightbox()) { <div class="lightbox" role="dialog" aria-label="Image preview" tabindex="0" (click)="lightbox.set(null)" (keydown.escape)="lightbox.set(null)"><img [src]="lightbox()" alt="Full size image" /></div> }
+
+@if (membersOpen()) {
+  <app-modal [heading]="(group()?.title ?? '') + ' members'" (closed)="membersOpen.set(false)">
+    @for (m of members(); track m.id) {
+      <div class="member-row">
+        <app-avatar [src]="m.avatarUrl" [alt]="''" [size]="36" />
+        <span class="grow"><b>{{ m.firstName }} {{ m.lastName }}</b>@if (m.isAdmin) { <span class="tag sky">Admin</span> }</span>
+        @if (!m.isAdmin && m.id !== auth.user()?.id && !group()?.isAdmin) {
+          <button type="button" class="btn sm danger-soft" (click)="reportMember(m)" [attr.aria-label]="'Ask admins to ban ' + m.firstName + ' ' + m.lastName">Report</button>
+        }
+      </div>
+    }
+  </app-modal>
+}
+
+@if (roomOpen()) {
+  <app-modal heading="Request a new room" (closed)="roomOpen.set(false)">
+    <p class="muted small">The admins of {{ group()?.title }} will approve or deny your request. You will hear back in your inbox.</p>
+    <div class="stack mt">
+      <div class="field"><label for="rq-name">Room name</label>
+        <input id="rq-name" class="input" maxlength="30" placeholder="movie-night" [value]="roomName()" (input)="roomName.set($any($event.target).value)" />
+        <span class="hint">Letters, numbers and hyphens, up to 30 characters.</span></div>
+      <div class="field"><label for="rq-desc">What is it for? (optional)</label>
+        <input id="rq-desc" class="input" maxlength="120" [value]="roomDesc()" (input)="roomDesc.set($any($event.target).value)" /></div>
+      @if (roomError2()) { <p class="error" role="alert">{{ roomError2() }}</p> }
+    </div>
+    <div class="footer">
+      <button type="button" class="btn ghost" (click)="roomOpen.set(false)">Cancel</button>
+      <button type="button" class="btn" [disabled]="roomBusy()" (click)="sendRoomRequest()">{{ roomBusy() ? 'Sending…' : 'Send request' }}</button>
+    </div>
+  </app-modal>
+}

@@ -1,0 +1,44 @@
+<div class="shell">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" [class.admin]="auth.isSuperAdmin()">
+    <app-brand [link]="auth.homeRoute()" [small]="true" />
+    @if (auth.isSuperAdmin()) { <span class="role-chip">SUPER ADMIN</span> }
+
+    @if (!auth.isSuperAdmin()) {
+      <form class="search" role="search" (submit)="$event.preventDefault(); runSearch()">
+        <app-icon name="search" />
+        <label for="global-search" class="sr-only">Search groups or topics</label>
+        <input id="global-search" class="input" type="search" placeholder="Search groups or topics..." [formControl]="search" />
+      </form>
+    }
+
+    <div class="topbar-right">
+      @if (auth.isSuperAdmin()) {
+        <span class="small" style="color:#cfd8ea" aria-live="polite">System status: Online &amp; Stable</span>
+      } @else {
+        <a class="icon-btn" routerLink="/inbox" [attr.aria-label]="'Inbox, ' + notifications.unread() + ' unread'">
+          <app-icon name="bell" />
+          @if (notifications.badge() > 0) { <span class="badge-dot" aria-hidden="true">{{ notifications.badge() > 9 ? '9+' : notifications.badge() }}</span> }
+        </a>
+      }
+      <button type="button" class="user-btn" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" aria-label="Account menu">
+        <span class="who"><b>{{ auth.displayName() }}</b><span>{{ auth.roleLabel() }}</span></span>
+        <app-avatar [src]="auth.user()?.avatarUrl ?? null" [alt]="''" [size]="40" />
+      </button>
+    </div>
+
+    @if (menuOpen()) {
+      <div class="menu" role="menu" (click)="menuOpen.set(false)" (keydown.escape)="menuOpen.set(false)">
+        @if (!auth.isSuperAdmin()) {
+          <a role="menuitem" routerLink="/discover"><app-icon name="users" /> Discover</a>
+          <a role="menuitem" routerLink="/chat"><app-icon name="hash" /> My communities</a>
+          <a role="menuitem" routerLink="/inbox"><app-icon name="inbox" /> Inbox</a>
+        }
+        <a role="menuitem" routerLink="/profile"><app-icon name="user" /> Profile &amp; theme</a>
+        <hr />
+        <button type="button" role="menuitem" (click)="signOut()"><app-icon name="logout" /> Sign out</button>
+      </div>
+    }
+  </header>
+  <div class="main"><router-outlet /></div>
+</div>

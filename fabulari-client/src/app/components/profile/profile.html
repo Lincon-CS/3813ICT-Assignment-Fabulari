@@ -1,1 +1,76 @@
-<p>profile works!</p>
+<main class="page" id="main">
+  <div class="page-head"><div><h1>Your profile</h1><p class="muted">Update how you appear to others and how Fabulari looks for you.</p></div></div>
+  <div class="profile-grid">
+    <div class="stack">
+      <section class="card center" aria-labelledby="pic-h">
+        <h2 id="pic-h" class="sr-only">Profile picture</h2>
+        <app-avatar class="avatar-lg-wrap" style="justify-content:center" [src]="auth.user()?.avatarUrl ?? null" [alt]="'Your profile picture'" [size]="120" />
+        <h3 class="mt">{{ auth.displayName() }}</h3>
+        <p class="muted small">{{ auth.user()?.email }}</p>
+        <div class="row mt" style="justify-content:center">
+          <label class="btn sm" for="photo" tabindex="0" (keydown.enter)="photo.click()">{{ avatarBusy() ? 'Uploading…' : 'Change Photo' }}</label>
+          <input #photo id="photo" class="sr-only" type="file" accept="image/png,image/jpeg,image/gif" (change)="changePhoto($event)" [disabled]="avatarBusy()" />
+          @if (auth.user()?.hasAvatar) { <button type="button" class="btn sm ghost" (click)="removePhoto()" [disabled]="avatarBusy()">Remove</button> }
+        </div>
+        <p class="hint mt">PNG, JPEG or GIF. Under 2MB.</p>
+        @if (avatarError()) { <p class="error" role="alert">{{ avatarError() }}</p> }
+      </section>
+
+      <section class="card" aria-labelledby="theme-h">
+        <h2 id="theme-h">Theme Preference</h2>
+        <div class="seg mt" role="radiogroup" aria-label="Colour theme" style="display:flex">
+          <button type="button" role="radio" class="grow" [attr.aria-checked]="mode() === 'light'" [class.on]="mode() === 'light'" (click)="setTheme('light', fontSize())"><app-icon name="sun" style="width:16px;height:16px" /> Light Mode</button>
+          <button type="button" role="radio" class="grow" [attr.aria-checked]="mode() === 'dark'" [class.on]="mode() === 'dark'" (click)="setTheme('dark', fontSize())"><app-icon name="moon" style="width:16px;height:16px" /> Dark Mode</button>
+        </div>
+        <div class="seg mt" role="radiogroup" aria-label="Text size" style="display:flex">
+          @for (f of fontSizes; track f.id) {
+            <button type="button" role="radio" class="grow" [attr.aria-checked]="fontSize() === f.id" [class.on]="fontSize() === f.id" (click)="setTheme(mode(), f.id)">{{ f.label }}</button>
+          }
+        </div>
+        <p class="hint mt">Your choice is saved to your account and follows you to any device.</p>
+      </section>
+    </div>
+
+    <div class="stack">
+      <form class="card" [formGroup]="details" (ngSubmit)="saveDetails()" novalidate aria-labelledby="details-h">
+        <h2 id="details-h">Personal Details</h2>
+        <div class="grid-2 mt">
+          <div class="field"><label for="fn">First Name</label><input id="fn" class="input" formControlName="firstName" [class.invalid]="detailError('firstName')" /><span class="error">{{ detailError('firstName') }}</span></div>
+          <div class="field"><label for="ln">Last Name</label><input id="ln" class="input" formControlName="lastName" [class.invalid]="detailError('lastName')" /><span class="error">{{ detailError('lastName') }}</span></div>
+          <div class="field"><label for="em">Email Address</label><input id="em" class="input" [value]="auth.user()?.email" disabled aria-describedby="em-h" /><span id="em-h" class="hint">Email address cannot be changed.</span></div>
+          <div class="field"><label for="ag">Age</label><input id="ag" class="input" [value]="auth.user()?.age" disabled aria-describedby="ag-h" /><span id="ag-h" class="hint">Age is set at registration and cannot be changed.</span></div>
+        </div>
+        <div class="row mt" style="justify-content:flex-end">
+          <button type="button" class="btn ghost" (click)="discardDetails()" [disabled]="details.pristine">Discard Changes</button>
+          <button type="submit" class="btn" [disabled]="savingDetails() || details.pristine">{{ savingDetails() ? 'Saving…' : 'Save Profile' }}</button>
+        </div>
+      </form>
+
+      <form class="card" [formGroup]="pw" (ngSubmit)="savePassword()" novalidate aria-labelledby="pw-h">
+        <h2 id="pw-h">Change Password</h2>
+        <div class="stack mt">
+          <div class="field"><label for="op">Old Password</label><input id="op" class="input" [type]="showPw() ? 'text' : 'password'" formControlName="oldPassword" autocomplete="current-password" [class.invalid]="pwError('oldPassword')" /><span class="error">{{ pwError('oldPassword') }}</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="np">New Password</label><input id="np" class="input" [type]="showPw() ? 'text' : 'password'" formControlName="newPassword" autocomplete="new-password" [class.invalid]="pwError('newPassword')" /><span class="hint">Min 8 characters, at least 1 uppercase letter</span><span class="error">{{ pwError('newPassword') }}</span></div>
+            <div class="field"><label for="cp">Confirm New Password</label><input id="cp" class="input" [type]="showPw() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" [class.invalid]="pwError('confirmPassword')" /><span class="error">{{ pwError('confirmPassword') }}</span></div>
+          </div>
+          <div class="row spread">
+            <label class="check"><input type="checkbox" [checked]="showPw()" (change)="showPw.set(!showPw())" /> Show passwords</label>
+            <button type="submit" class="btn" [disabled]="savingPw()">{{ savingPw() ? 'Updating…' : 'Update password' }}</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="del-h">
+        <h2 id="del-h">Delete account</h2>
+        <p class="muted small">There is no password recovery, so keep your password safe. Deleting removes your account and messages permanently. If you are the only admin of a community with other members, appoint a successor there first.</p>
+        <div class="row wrap mt">
+          <div class="field grow"><label for="dp" class="sr-only">Password to confirm deletion</label>
+            <input id="dp" class="input" type="password" autocomplete="current-password" placeholder="Enter your password to confirm" [formControl]="deletePassword" /></div>
+          <button type="button" class="btn danger" (click)="deleteAccount()" [disabled]="deleting()">{{ deleting() ? 'Deleting…' : 'Delete my account' }}</button>
+        </div>
+        @if (deleteError()) { <p class="error mt" role="alert">{{ deleteError() }}</p> }
+      </section>
+    </div>
+  </div>
+</main>

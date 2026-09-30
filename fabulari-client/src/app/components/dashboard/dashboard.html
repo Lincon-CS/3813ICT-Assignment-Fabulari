@@ -1,96 +1,115 @@
-<!-- Top Navbar styled to match the mockup -->
-<nav class="navbar navbar-expand-lg fabulari-nav px-4 mb-4">
-  <a class="navbar-brand d-flex align-items-center" href="#">
-    <img src="/fabulari-logo.png" alt="Fabulari Logo" height="35" class="me-2 p-1">
-    Dashboard
-  </a>
-  <div class="ms-auto d-flex align-items-center gap-3">
-    <!-- Optional: Mock user profile badge matching the mockup -->
-    <span class="text-secondary small">Logged in as: {{ currentUser }}</span>
-    <button class="btn btn-outline-dark btn-sm" (click)="logout()">Logout</button>
-  </div>
-</nav>
-
-<div class="container-fluid px-4">
-  <div class="row">
-    
-    <!-- LEFT SIDEBAR -->
-    <div class="col-md-4">
-      <div class="card mb-4 p-3 bg-light">
-        <h4>Create a New Group</h4>
-        <div class="d-flex flex-column gap-2">
-          <input type="text" class="form-control" placeholder="Group Title" [(ngModel)]="newGroup.title">
-          <input type="text" class="form-control" placeholder="Description" [(ngModel)]="newGroup.description">
-          <input type="number" class="form-control" placeholder="Age Limit" [(ngModel)]="newGroup.ageLimit">
-          <button class="btn btn-success" (click)="createGroup()">Create</button>
-        </div>
-      </div>
-
-      <h4>Your Groups</h4>
-      <div class="list-group">
-        <button *ngFor="let group of groups" 
-                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-                [class.active]="selectedGroup === group"
-                (click)="selectGroup(group)">
-          {{ group.title }}
-          <span class="badge bg-primary rounded-pill">View</span>
-        </button>
-      </div>
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <h1>Discover Communities</h1>
+      <p class="muted">Explore vibrant spaces tailored to your hobbies, age-brackets, and professional skills</p>
     </div>
-
-    <!-- MAIN AREA -->
-    <div class="col-md-8">
-      
-      <div class="card shadow-sm h-100" *ngIf="selectedGroup">
-        
-        <!-- Channels Header -->
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white">
-          <ul class="nav nav-pills align-items-center">
-            <!-- Dynamic Channels -->
-            <li class="nav-item" *ngFor="let channel of groupChannels">
-              <a class="nav-link" style="cursor: pointer;" 
-                 [class.active]="selectedChannel === channel" 
-                 (click)="selectChannel(channel)"># {{ channel.name }}</a>
-            </li>
-          </ul>
-          
-          <!-- New Channel Input -->
-          <div class="d-flex gap-2 ms-auto mt-2 mt-md-0">
-            <input type="text" class="form-control form-control-sm" placeholder="New Channel Name" [(ngModel)]="newChannelName">
-            <button class="btn btn-sm btn-outline-primary text-nowrap" (click)="createChannel()">+ Add</button>
-          </div>
-        </div>
-
-        <!-- Chat Area -->
-        <div class="card-body d-flex flex-column" style="min-height: 400px;" *ngIf="selectedChannel">
-          <h5 class="text-muted mb-3">Welcome to {{ selectedGroup.title }} - #{{ selectedChannel.name }}</h5>
-          
-          <!-- Message Feed -->
-          <div class="flex-grow-1 overflow-auto mb-3 border rounded p-3 bg-light">
-            <div class="mb-2" *ngFor="let msg of messages">
-              <strong>{{ msg.sender }}:</strong> {{ msg.text }}
-            </div>
-          </div>
-          
-          <!-- Message Input Box -->
-          <div class="input-group mt-auto">
-            <input type="text" class="form-control" placeholder="Type a message..." 
-                   [(ngModel)]="newMessageText" 
-                   (keyup.enter)="sendMessage()">
-            <button class="btn btn-primary" (click)="sendMessage()">Send</button>
-          </div>
-        </div>
-
-        <div class="card-body d-flex align-items-center justify-content-center text-muted" style="min-height: 400px;" *ngIf="!selectedChannel">
-          <h5>Select or create a channel above to start chatting</h5>
-        </div>
-
+    <div class="row wrap">
+      <div class="seg" role="tablist" aria-label="Community filter">
+        @for (t of [['all', 'All Groups'], ['mine', 'My Groups'], ['recommended', 'Recommended']]; track t[0]) {
+          <button type="button" role="tab" [attr.aria-selected]="scope() === t[0]" (click)="setScope($any(t[0]))">{{ t[1] }}</button>
+        }
       </div>
-
-      <div class="card shadow-sm h-100 d-flex align-items-center justify-content-center text-muted" *ngIf="!selectedGroup" style="min-height: 400px;">
-        <h4>Select a group from the left to view channels</h4>
-      </div>
-
+      <button type="button" class="btn ghost" (click)="applyOpen.set(true)"><app-icon name="plus" /> Start a community</button>
     </div>
   </div>
-</div>
+
+  @if (query()) {
+    <p class="muted" style="margin-bottom:16px" aria-live="polite">Showing results for <b>"{{ query() }}"</b> · <button type="button" class="btn sm ghost" (click)="clearSearch()">Clear search</button></p>
+  }
+
+  @if (loadError()) {
+    <div class="alert error" role="alert">{{ loadError() }} <button type="button" class="btn sm ghost" (click)="setScope(scope())">Try again</button></div>
+  } @else if (loading()) {
+    <div class="group-grid" aria-busy="true" aria-label="Loading communities">
+      @for (n of [1,2,3,4,5,6]; track n) { <div class="skeleton" style="height:210px"></div> }
+    </div>
+  } @else if (groups().length === 0) {
+    <div class="empty">
+      @if (query()) {
+        <h3>No communities match "{{ query() }}"</h3><p>Try a different word, or clear the search.</p>
+      } @else if (scope() === 'mine') {
+        <h3>You haven't joined any communities yet</h3><p>Open "All Groups" and request to join one.</p>
+      } @else if (scope() === 'recommended') {
+        <h3>Nothing to recommend right now</h3><p>You have joined every community you are eligible for.</p>
+      } @else {
+        <h3>No communities exist yet</h3><p>Start the first one with "Start a community".</p>
+      }
+    </div>
+  } @else {
+    <ul class="group-grid" style="list-style:none;padding:0;margin:0">
+      @for (g of groups(); track g.id) {
+        <li class="card group-card">
+          <div class="row spread">
+            <span class="accent" [class]="'accent ' + g.accent" aria-hidden="true"></span>
+            <span class="row" style="gap:6px">
+              <span class="pill strong">{{ ageLabel(g.ageLimit) }}</span>
+              <span class="pill">{{ g.memberCount }} {{ g.memberCount === 1 ? 'member' : 'members' }}</span>
+            </span>
+          </div>
+          <h2 class="group-title">{{ g.title }}</h2>
+          <p>{{ g.description }}</p>
+          <div class="actions row">
+            @if (g.isMember) {
+              <a class="btn soft grow" [routerLink]="['/chat', g.id]">Open Group</a>
+              @if (g.isAdmin) { <a class="icon-btn" [routerLink]="['/groups', g.id, 'settings']" [attr.aria-label]="'Manage ' + g.title"><app-icon name="settings" /></a> }
+            } @else if (g.hasPendingRequest) {
+              <button type="button" class="btn ghost block" disabled>Request pending</button>
+            } @else if (!g.ageEligible) {
+              <button type="button" class="btn ghost block" disabled [attr.aria-label]="g.title + ' is for ages ' + g.ageLimit + ' and over'">Ages {{ g.ageLimit }}+ only</button>
+            } @else {
+              <button type="button" class="btn block" [disabled]="busy().has(g.id)" (click)="requestJoin(g)">{{ busy().has(g.id) ? 'Sending…' : 'Request to Join' }}</button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (pages() > 1) {
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" class="btn ghost sm" [disabled]="page() === 1" (click)="goPage(-1)">Previous</button>
+        <span class="muted small">Page {{ page() }} of {{ pages() }}</span>
+        <button type="button" class="btn ghost sm" [disabled]="page() === pages()" (click)="goPage(1)">Next</button>
+      </nav>
+    }
+  }
+</main>
+
+@if (applyOpen()) {
+  <app-modal heading="Start a community" (closed)="applyOpen.set(false)">
+    <p class="muted small">The Super Admin reviews every new community. You become its admin if it is approved.</p>
+    <form class="stack mt" [formGroup]="applyForm" (ngSubmit)="submitApplication()" novalidate>
+      @if (applyError()) { <div class="alert error" role="alert">{{ applyError() }}</div> }
+      <div class="field">
+        <label for="g-title">Group title <span class="hint">(max 30 characters)</span></label>
+        <input id="g-title" class="input" formControlName="title" maxlength="30" required />
+        <span class="error">{{ applyServer()['title'] }}</span>
+      </div>
+      <div class="field">
+        <label for="g-desc">Description <span class="hint">(max 250 characters)</span></label>
+        <textarea id="g-desc" class="input" formControlName="description" maxlength="250" rows="4" required></textarea>
+        <span class="hint">{{ applyForm.controls.description.value.length }}/250</span>
+        <span class="error">{{ applyServer()['description'] }}</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="g-age">Minimum age</label>
+          <select id="g-age" class="input" formControlName="ageLimit">
+            @for (a of ageOptions; track a) { <option [ngValue]="a">{{ ageLabel(a) }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <span class="label" id="accent-label">Badge &amp; chat background theme</span>
+          <div class="swatches" role="radiogroup" aria-labelledby="accent-label">
+            @for (c of accents; track c) {
+              <button type="button" role="radio" class="swatch" [attr.aria-checked]="applyForm.controls.accent.value === c" [attr.aria-label]="c" [style.background]="'var(--' + c + ')'" (click)="applyForm.controls.accent.setValue(c)"></button>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <button type="button" class="btn ghost" (click)="applyOpen.set(false)">Cancel</button>
+        <button type="submit" class="btn" [disabled]="applying()">{{ applying() ? 'Sending…' : 'Send application' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}
