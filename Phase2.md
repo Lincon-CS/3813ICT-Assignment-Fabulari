@@ -1,7 +1,7 @@
 # Fabulari – Phase 2 (Fully functioning application)
 
-**Name:** _your name_  **s-number:** _sXXXXXXX_  **Workshop time:** _day / time_
-**GitHub repo:** _link_ (teaching member added as collaborator)
+**Name:** Lincon **s-number:** s5429353  **Workshop time:** 11am Thursday
+**GitHub repo:** https://github.com/Lincon-CS/3813ICT-Assignment-Fabulari/commits/main/ (teaching member added as collaborator)
 
 Course: 3813ICT Full Stack Development – MEAN stack (MongoDB, Express, Angular 20+, Node.js) + Socket.IO.
 
@@ -16,8 +16,8 @@ Fabulari ("where communities meet") is a real-time community chat. Users discove
 | Role | How obtained | Can do |
 |---|---|---|
 | **Super Admin** | Created once at first server start (bootstrap); never re-created | Approve/deny group-creation applications and user-deletion reports; delete users and groups; read the activity log. Does **not** take part in chat or join communities. |
-| **Group Admin** | Their group-creation application was approved, or another admin appointed them | Everything a User can do, plus for *their* group: edit title/description/age gate/accent, approve/deny join requests, ban/unban members, appoint/remove admins, add/remove rooms, escalate a user for deletion. |
-| **User** | Self-registration | Register, log in, edit profile, browse/search communities, request to join, apply to create a community, chat in joined communities, delete own messages, leave a community. |
+| **Group Admin** | Their group-creation application was approved, or another admin appointed them | Everything a User can do, plus for *their* group: edit title/description/age gate/colour theme, approve/deny join, new-room and ban requests from members, ban/unban members, appoint/remove admins, add/remove rooms, escalate a user to the Super Admin for deletion. Cannot delete their own account while they are a group's only admin and it still has other members. |
+| **User** | Self-registration | Register, log in, edit profile (name, avatar, theme), browse/search communities, request to join, apply to create a community, chat in joined communities, request a new room, request that a member is banned (with a reason), delete own messages, leave a community, delete own account. |
 
 ### 1.2 Functional requirements and assumptions
 
@@ -113,7 +113,7 @@ Database `fabulari`. Every document has a string `id` (UUID) used by the API; Mo
 | `bans` | `id, groupId, email, reason, bannedBy, createdAt` | unique `(groupId,email)` |
 | `channels` | `id, groupId, name, description, createdAt` | unique `id`, `groupId` |
 | `messages` | `id, channelId, groupId, senderId, senderEmail, senderName, text, image (data URL\|null), ts (monotonic), createdAt` | `(channelId, ts desc)` |
-| `requests` | `id, type: 'group_join'\|'group_create'\|'user_delete', status: 'pending'\|'approved'\|'denied', senderEmail/Id/Name, groupId, groupTitle, groupDescription, ageLimit, accent, message, targetEmail/Name, reason, resolvedBy, resolutionNote, createdAt, resolvedAt` | unique `id`, `(status,type)`, `senderEmail` |
+| `requests` | `id, type: 'group_join'\|'group_create'\|'user_delete'\|'room_create'\|'user_ban', status: 'pending'\|'approved'\|'denied', senderEmail/Id/Name, groupId, groupTitle, groupDescription, ageLimit, accent, message, roomName, roomDescription, targetEmail/Name, reason, resolvedBy, resolutionNote, createdAt, resolvedAt` | unique `id`, `(status,type)`, `senderEmail` |
 | `notifications` | `id, userEmail, kind: 'incoming'\|'outgoing'\|'system', title, body, requestId, groupId, read, createdAt` | `(userEmail, createdAt desc)` |
 | `logs` | `id, category: 'safety'\|'user'\|'group'\|'system', message, actorEmail, createdAt` | `createdAt desc` |
 | `meta` | `key:'bootstrap', at` – marker so the Super Admin bootstrap runs exactly once | – |
@@ -280,7 +280,7 @@ Standalone components, signals for state, OnPush change detection, new control f
 
 ## 8. Design documents
 
-The storyboards from Phase 1 (`fabulari-design.pdf` in the repo: login, register, discover, chat, profile, group admin, inbox, super admin console, tablet chat) are implemented as designed. Revisions made in Phase 2:
+The storyboards from Phase 1 (`Fabulari.pdf` in the repo: login, register, discover, chat, profile, group admin, inbox, super admin console, tablet chat) are implemented as designed. Revisions made in Phase 2:
 
 | Change | Reason |
 |---|---|

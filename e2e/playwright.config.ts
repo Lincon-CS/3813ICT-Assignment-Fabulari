@@ -17,7 +17,7 @@ export default defineConfig({
       command: 'node src/index.js',
       cwd: '../server',
       url: 'http://localhost:3000/api/health',
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       env: { DB_NAME: 'fabulari_e2e', JWT_SECRET: 'e2e-secret' },
     },
     { command: 'npx ng serve --port 4200', cwd: '../fabulari-client', url: 'http://localhost:4200', reuseExistingServer: true, timeout: 180_000 },
