@@ -99,6 +99,10 @@ test('full community journey with two users in real time', async ({ browser }) =
   await expect(a.page.locator('.msg-img')).toBeVisible();
 
   // 7. oversize / wrong type images are refused on the client
+  // Wait until Sarah's own image send has fully finished (the composer is empty again), otherwise the
+  // late "send OK" handler can clear the error message we are about to trigger.
+  await expect(s.page.locator('.msg-img')).toBeVisible();
+  await expect(s.page.locator('button[aria-label="Send message"]')).toBeDisabled();
   await s.page.setInputFiles('#chat-file', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') });
   await expect(s.page.locator('.composer-wrap .error')).toContainText('PNG, JPEG and GIF');
 
@@ -127,6 +131,7 @@ test('theme preference is applied and persisted', async ({ page }) => {
   await page.fill('#email', alex.email);
   await page.fill('#password', alex.password);
   await page.click('button[type=submit]');
+  await page.waitForURL('**/discover');
   await page.goto('/profile');
   await page.click('text=Dark Mode');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
